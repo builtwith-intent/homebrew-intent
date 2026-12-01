@@ -2,11 +2,11 @@
 # below and the commit it names: edit the template, not this file, which the
 # next render replaces.
 #   template  packaging/homebrew/intent-app.rb
-#   tag       v3.6.0
-#   commit    9d8335482afabddf124b4587703c5cafd9a8e209
+#   tag       v3.6.1
+#   commit    3676cce9ba02447558cbd0bdffd352ede4d34c5b
 cask "intent-app" do
-  version "3.6.0"
-  sha256 "73fe50e5aba022f6c075e21f136f18eb87fe9f9e98fd4d2f23dd53205533b0ba"
+  version "3.6.1"
+  sha256 "83dd1032a15ab7162a3eddcf05f54ed09261b3be0bdf49e6ab1aeed6e962ac6f"
 
   url "https://github.com/matthewsinclair/intent/releases/download/v#{version}/Intent.app.zip"
   name "Intent"
