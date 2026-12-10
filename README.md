@@ -1,71 +1,64 @@
 # homebrew-intent
 
-The [Homebrew](https://brew.sh) tap for **[Intent](https://github.com/matthewsinclair/intent)** -- a steel thread process for helping LLMs help you work with your code.
+The [Homebrew](https://brew.sh) tap for [Intent](https://github.com/builtwith-intent/intent), the toolchain that keeps the why of agentic engineering in your repository. Intent's site is [builtwithintent.dev](https://builtwithintent.dev/).
 
 ```sh
-brew tap matthewsinclair/intent
-brew install intent
+brew install builtwith-intent/intent/intent
+intent bootstrap
 ```
 
-Upgrade and removal are the ordinary verbs:
+Run `intent bootstrap` once on each machine, after the first install. It writes the pointer that a project's pre-commit gate uses to find Intent. The formula's caveat says the same.
+
+On a Mac, the `intent-app` cask installs Intent.app, the menubar app, and it installs the CLI through its dependency. The app needs macOS 26 or later.
 
 ```sh
-brew upgrade intent
-brew uninstall intent
+brew install --cask builtwith-intent/intent/intent-app
 ```
 
-**This README does not name a version, on purpose.** `brew info intent` reports what the tap offers and what you have installed, and it reads them from the formula rather than from prose, so it cannot go stale the way prose does.
-
-## What lands here
-
-The formula installs these release assets:
-
-| Asset                          | What it is                                                                                                                  |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `intent-aarch64-apple-darwin`  | The CLI. Steel threads, work packages, acceptance criteria, project scaffolding.                                            |
-| `intentd-aarch64-apple-darwin` | The daemon, one per machine, serving every project on it. Optional: see below.                                              |
-| `intent-support.tar.gz`        | The templates, hooks, guards, rule library and skills the CLI reads and execs. No Mach-O in it, so nothing in it is signed. |
-
-`brew install intent` gets you all of them: the daemon and the support tree install as formula resources alongside the CLI.
-
-The release also carries `Intent.app.zip`, the Intent menubar app. **The formula does not install it**: download it from the [GitHub release](https://github.com/matthewsinclair/intent/releases), unzip it, and move `Intent.app` to `/Applications`.
-
-### intentd is optional
-
-**The CLI does not require the daemon.** Every `intent` command does its work in-process unless you pass `--daemon`, with two exceptions: `intent graphql` is answered only by a running `intentd`, and `intent browse` opens a page that a running `intentd` serves. To run `intentd`, use `intent daemon start` (and `status`, `stop`, `restart`), or let launchd keep it running:
+To upgrade:
 
 ```sh
-brew services start intent
+brew upgrade builtwith-intent/intent/intent
+brew upgrade --cask builtwith-intent/intent/intent-app
 ```
 
-The formula's service block runs `intentd` directly and sends its stdout and stderr to `intentd.log` under Homebrew's `var/log`.
+This README names no version. `brew info builtwith-intent/intent/intent` reads the version from the formula.
 
-### Where it lands
+## Moving from the old tap
 
-Both binaries install into `libexec/bin` inside the keg, with symlinks from `bin`, and the support tree unpacks beside them in `libexec`. That is not the conventional `bin.install`, and the formula carries the full reasoning at the `def install` block -- briefly: `intent` finds its own hooks by walking up from its resolved location to the directory holding `lib/templates`, so the tree has to sit inside the keg beside the binary, and `libexec` is the one place Homebrew does not symlink into the shared prefix.
+This tap was `matthewsinclair/intent` before it moved to the builtwith-intent org. GitHub sends the old address to this repository. Do not keep both taps, because each one holds a formula named `intent`. To move an install, follow [Moving to the builtwith-intent tap](https://github.com/builtwith-intent/intent/blob/main/docs/install.md#moving-to-the-builtwith-intent-tap).
 
-## Platform support
+## Platforms
 
-**macOS arm64 (Apple Silicon) only, for now.** That is a deliberate first-cut decision rather than an oversight, and it is not permanent -- Linux binaries need no code signature, so adding them is purely additive whenever there is demand. If you want Intent on Linux or an Intel Mac today, build [from source](https://github.com/matthewsinclair/intent); it is a normal Rust workspace.
+- macOS on Apple silicon.
+- Linux on x86_64 and aarch64. The binaries are static, built against musl.
 
-## Signing and notarisation
+There is no build for an Intel Mac. On another platform, build Intent [from source](https://github.com/builtwith-intent/intent/blob/main/docs/install.md#from-source).
 
-Both binaries are **Developer ID signed and notarised by Apple** (Geodica Pty Ltd, team `76BQL8L47U`). Every release is verified from a quarantined copy before its checksums are published, so a Gatekeeper prompt should never appear.
+## What the formula installs
 
-If you are wondering why `stapler validate` reports no ticket: a bare Mach-O executable has nowhere to hold one. Stapling applies to `.app` bundles, `.pkg` and `.dmg` files. For a standalone binary the notarisation ticket lives on Apple's servers and Gatekeeper checks it online. **No ticket on the file is the correct steady state here, not a missing step.**
+Each release has one archive for each platform: `intent-aarch64-apple-darwin.tar.gz`, `intent-x86_64-unknown-linux-musl.tar.gz` and `intent-aarch64-unknown-linux-musl.tar.gz`. Each archive holds `intent` (the CLI), `intentd` (the daemon) and the support tree. The support tree holds the templates, hooks, rule library and skills that the CLI reads and runs.
 
-## The formula is generated -- please do not hand-edit it
+The formula puts the archive in the keg's `libexec`, and links `intent` and `intentd` into `bin`. The CLI finds the support tree from its own location, so the tree must be in the keg beside the binary. Homebrew does not link `libexec` into the shared prefix.
 
-`Formula/intent.rb` is emitted by `int macos formula` in the Intent repository, from artefacts that have already been proven signed and notarised. Its version and every `sha256` are read from the built binaries themselves, never typed.
+On macOS, both binaries are Developer ID signed and notarised by Apple (Geodica Pty Ltd, team `76BQL8L47U`). A bare Mach-O binary cannot hold a notarisation ticket, so `stapler validate` reports no ticket. Gatekeeper checks the ticket online.
 
-That matters because of an asymmetry that is easy to get backwards: **signing rewrites the binary in place, while notarisation leaves it byte-identical.** A checksum taken one step too early does not fail for the person cutting the release -- it fails for everyone running `brew install`, against a formula already published, and Homebrew reports it as a corrupt download. Generating the formula removes the hand-copied number that failure depends on.
+## The daemon is optional
 
-The same argument covers the `chmod` in the install block, and that one is not hypothetical. GitHub serves release assets with no executable bit and Homebrew's `.install` preserves the source mode, so the first published formula installed two binaries at mode 644: `brew install` succeeded, printed its beer emoji, and every `intent` call returned `permission denied`. **The fix went into the generator rather than into this file**, because a fix applied here is regenerated away at the next cut, and a green install would then be evidence of nothing.
+The CLI does its work in its own process, unless you pass `--daemon`. Two commands need a running `intentd`: `intent graphql` and `intent browse`. `intent daemon start`, `status`, `stop` and `restart` control the daemon. On a Mac, the formula's service keeps the daemon running under launchd:
 
-So a hand-edit here will be silently overwritten at the next release, and worse, a hand-corrected hash would paper over a real problem upstream. If a checksum looks wrong, that is a bug worth [reporting](https://github.com/matthewsinclair/intent/issues).
+```sh
+brew services start builtwith-intent/intent/intent
+```
+
+The service writes the daemon's output to `intentd.log` and `intentd.err.log` under `~/.local/state/intent`. `intent daemon logs` reads these files. Run `intent bootstrap` once before the first `brew services start`, because it makes that directory.
+
+## Do not edit the formula or the cask
+
+devbin's `formula` built-in renders `Formula/intent.rb` and `Casks/intent-app.rb` from the templates under `packaging/homebrew/` in Intent's repository. It reads each `sha256` from the release's `SHA256SUMS`. Each release replaces both files, so a hand edit here does not last. To report a fault, open an [issue](https://github.com/builtwith-intent/intent/issues).
 
 ## Licence
 
-Intent is MIT licensed. See the [main repository](https://github.com/matthewsinclair/intent).
+Intent is MIT licensed. See the [main repository](https://github.com/builtwith-intent/intent).
 
 (C) hello@matthewsinclair.com

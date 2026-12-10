@@ -19,7 +19,7 @@ class Intent < Formula
   # architecture overrides it inside `on_linux`, below.
   # There is no `version` line because brew reads it from the /v<version>/ path,
   # and `brew audit --strict` refuses the redundant one.
-  url "https://github.com/matthewsinclair/intent/releases/download/v3.7.0/intent-aarch64-apple-darwin.tar.gz"
+  url "https://github.com/builtwith-intent/intent/releases/download/v3.7.0/intent-aarch64-apple-darwin.tar.gz"
   sha256 "377fb08f8e528e9707b848494832b0a13f579dc54e3095d1ca28235bd23f7b1a"
   license "MIT"
 
@@ -39,11 +39,11 @@ class Intent < Formula
 
   on_linux do
     on_intel do
-      url "https://github.com/matthewsinclair/intent/releases/download/v3.7.0/intent-x86_64-unknown-linux-musl.tar.gz"
+      url "https://github.com/builtwith-intent/intent/releases/download/v3.7.0/intent-x86_64-unknown-linux-musl.tar.gz"
       sha256 "f4753afd1cac0cd0c71954ecfa218cbc772999ce46a3659b770ad4da65e4c02b"
     end
     on_arm do
-      url "https://github.com/matthewsinclair/intent/releases/download/v3.7.0/intent-aarch64-unknown-linux-musl.tar.gz"
+      url "https://github.com/builtwith-intent/intent/releases/download/v3.7.0/intent-aarch64-unknown-linux-musl.tar.gz"
       sha256 "50226e65e5e4d68c512d05080e3209235b31385cbc417983ff827eaf9030d794"
     end
   end
