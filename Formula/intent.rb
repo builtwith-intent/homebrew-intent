@@ -2,13 +2,13 @@
 # below and the commit it names: edit the template, not this file, which the
 # next render replaces.
 #   template  packaging/homebrew/intent.rb
-#   tag       v3.7.0
-#   commit    00d7b75bd5cd248dfcbf5e22f3393769c742af4f
+#   tag       v3.7.1
+#   commit    b377c9399650ab0485c5191559adfab37f2cffdf
 class Intent < Formula
-  RELEASE_VERSION = "3.7.0".freeze
-  SOURCE_COMMIT = "00d7b75bd5cd248dfcbf5e22f3393769c742af4f".freeze
+  RELEASE_VERSION = "3.7.1".freeze
+  SOURCE_COMMIT = "b377c9399650ab0485c5191559adfab37f2cffdf".freeze
 
-  desc "Steel thread process for helping LLMs help you work with your code"
+  desc "Keeps the reason for your code in the repository"
   homepage "https://builtwithintent.dev/"
   # THE URL IS AT TOP LEVEL, NOT INSIDE `on_macos do on_arm do`. Until 3.0.1 it
   # was nested there, and `brew tap` validates a tap's formulae under EVERY
@@ -19,8 +19,8 @@ class Intent < Formula
   # architecture overrides it inside `on_linux`, below.
   # There is no `version` line because brew reads it from the /v<version>/ path,
   # and `brew audit --strict` refuses the redundant one.
-  url "https://github.com/builtwith-intent/intent/releases/download/v3.7.0/intent-aarch64-apple-darwin.tar.gz"
-  sha256 "377fb08f8e528e9707b848494832b0a13f579dc54e3095d1ca28235bd23f7b1a"
+  url "https://github.com/builtwith-intent/intent/releases/download/v3.7.1/intent-aarch64-apple-darwin.tar.gz"
+  sha256 "d6bf874d93ff577f4b890ec671c1b951a04b6b091a6052de8fcdca44a4b286e9"
   license "MIT"
 
   # On macOS it is arm64 only, by ruling (hv, 2026-08-15) rather than by
@@ -39,12 +39,12 @@ class Intent < Formula
 
   on_linux do
     on_intel do
-      url "https://github.com/builtwith-intent/intent/releases/download/v3.7.0/intent-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "f4753afd1cac0cd0c71954ecfa218cbc772999ce46a3659b770ad4da65e4c02b"
+      url "https://github.com/builtwith-intent/intent/releases/download/v3.7.1/intent-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "4695e7570358c43e986f83691ab5b0a021b63702c5f59f8bad56cfcd51ac5bc4"
     end
     on_arm do
-      url "https://github.com/builtwith-intent/intent/releases/download/v3.7.0/intent-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "50226e65e5e4d68c512d05080e3209235b31385cbc417983ff827eaf9030d794"
+      url "https://github.com/builtwith-intent/intent/releases/download/v3.7.1/intent-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "4459eb70224c971f586920c13998b6e523bd7d263dc7ef5ddd694668b786a19a"
     end
   end
 
@@ -90,10 +90,10 @@ class Intent < Formula
       end
       lines = [
         "# tool: intent",
-        "# version: 3.7.0",
-        "# source_commit: 00d7b75bd5cd248dfcbf5e22f3393769c742af4f",
+        "# version: 3.7.1",
+        "# source_commit: b377c9399650ab0485c5191559adfab37f2cffdf",
         "# managed_by: brew",
-        "# line: intent 3.7.0 (brew, 00d7b75bd5cd)",
+        "# line: intent 3.7.1 (brew, b377c9399650)",
       ]
       lines += files.sort.map do |f|
         sum = (libexec/f).sha256
